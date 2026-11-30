@@ -103,16 +103,43 @@ export const PARENT_BRANDS: Record<string, string> = {
 }
 
 /** Alt markaysa bağlı olduğu ana marka */
-export const parentOf = (company: string): string | undefined => PARENT_BRANDS[brandKey(company)]
+export const parentOf = (company: string, parents: Record<string, string> = PARENT_BRANDS): string | undefined =>
+  parents[brandKey(company)]
+
+/** Ayarlar'dan eklenen firma. Satıcı/mağaza adları Settings.aliases'ta tutulur. */
+export type CustomCompany = { name: string; parent?: string; addedAt?: string }
+
+type BrandSettings = { aliases: BrandAlias[]; companies?: CustomCompany[] }
+
+/** Okuma/kayıtta kullanılacak eşlemeler: eklenen firmaların kendi adı da tanınır */
+export function brandAliases(s: BrandSettings): BrandAlias[] {
+  return [...(s.companies ?? []).map((c) => ({ key: c.name, brand: c.name })), ...s.aliases]
+}
+
+/** Bütün tanımlı firmalar (yerleşik + Ayarlar'dan eklenen) */
+export function companyNames(s?: BrandSettings): string[] {
+  return [...new Set<string>([...KNOWN_BRANDS, ...(s?.companies ?? []).map((c) => c.name)])]
+}
+
+/** Yerleşik alt marka bağları + Ayarlar'da eklenen firmaların ana markası */
+export function parentMap(s?: BrandSettings): Record<string, string> {
+  const m = { ...PARENT_BRANDS }
+  for (const c of s?.companies ?? []) if (c.parent) m[brandKey(c.name)] = c.parent
+  return m
+}
 
 /**
  * Ana markanın kendisi + alt markalarının son cirosu. Alt markası olmayan ya da kendisi
  * alt marka olan firma için null (grup toplamı gösterilmez).
  */
-export function groupRevenue(company: string, latest: { company: string; revenue: number }[]): { total: number; subs: string[] } | null {
-  if (parentOf(company)) return null
+export function groupRevenue(
+  company: string,
+  latest: { company: string; revenue: number }[],
+  parents: Record<string, string> = PARENT_BRANDS
+): { total: number; subs: string[] } | null {
+  if (parentOf(company, parents)) return null
   const key = brandKey(company)
-  const subs = latest.filter((x) => brandKey(parentOf(x.company) ?? '') === key)
+  const subs = latest.filter((x) => brandKey(parentOf(x.company, parents) ?? '') === key)
   if (!subs.length) return null
   const own = latest.find((x) => x.company === company)?.revenue ?? 0
   return { total: own + subs.reduce((s, x) => s + x.revenue, 0), subs: subs.map((x) => x.company) }

@@ -330,3 +330,18 @@ describe('alt markalar', () => {
     expect(groupRevenue('Kraken', latest)).toBeNull()
   })
 })
+
+describe('Ayarlar\'dan eklenen firma', () => {
+  it('adı ve satıcı adı tanınır, alt marka bağı kurulur', async () => {
+    const { brandAliases, companyNames, parentMap } = await import('./brands')
+    const s = { aliases: [{ key: 'Gorilla Store', brand: 'Gorilla' }], companies: [{ name: 'Gorilla', parent: 'Beest' }] }
+    const resolve = createBrandResolver(brandAliases(s))
+    expect(resolve('GORILLA')).toMatchObject({ brand: 'Gorilla', known: true })
+    expect(resolve('gorilla store')).toMatchObject({ brand: 'Gorilla', known: true })
+    expect(companyNames(s)).toContain('Gorilla')
+    expect(parentOf('Gorilla', parentMap(s))).toBe('Beest')
+    expect(groupRevenue('Beest', [{ company: 'Beest', revenue: 10 }, { company: 'Gorilla', revenue: 5 }], parentMap(s))?.total).toBe(15)
+    // Ayar yoksa eski davranış
+    expect(createBrandResolver()('Gorilla').known).toBe(false)
+  })
+})
