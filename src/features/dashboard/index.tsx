@@ -3,7 +3,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { DollarSign, FileUp, PieChart, ShoppingCart } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { brandKey, groupRevenue, parentOf } from '@/core/brands'
+import { brandKey, groupRevenue, parentMap, parentOf } from '@/core/brands'
 import { formatDateTR, shortDateTR } from '@/core/dates'
 import { buildSheetsWorkbook, categoryRevenue } from '@/core/reports'
 import type { Product, Report } from '@/core/types'
@@ -73,8 +73,8 @@ export function Dashboard() {
   // Alt markası olan firmalar için grup toplamı (Ixir + Magic Chems, Kraken + Sprayman)
   const groups = useMemo(() => {
     const latest = companies.map((c) => ({ company: c.company, revenue: c.last.totals.revenue }))
-    return new Map(companies.map((c) => [c.company, groupRevenue(c.company, latest)]))
-  }, [companies])
+    return new Map(companies.map((c) => [c.company, groupRevenue(c.company, latest, parentMap(settings))]))
+  }, [companies, settings])
   const orderToggle = (
     <Segmented value={order} onChange={setOrder} options={[{ value: 'desc', label: 'Çoktan aza' }, { value: 'asc', label: 'Azdan çoğa' }]} />
   )
@@ -297,7 +297,7 @@ export function Dashboard() {
                         <TableRow key={c.company} className='cursor-pointer' onClick={() => openFirm(c.company)}>
                           <TableCell className='font-medium'>
                             <BrandBadge brand={c.company} /> {c.own && <Badge variant='secondary' className='ms-1'>Biz</Badge>}
-                            {parentOf(c.company) && <span className='ms-1.5 text-xs font-normal text-muted-foreground'>{parentOf(c.company)} alt markası</span>}
+                            {parentOf(c.company, parentMap(settings)) && <span className='ms-1.5 text-xs font-normal text-muted-foreground'>{parentOf(c.company, parentMap(settings))} alt markası</span>}
                           </TableCell>
                           <TableCell>{formatDateTR(c.last.date)}</TableCell>
                           <TableCell className='text-right tabular-nums'>

@@ -1,4 +1,4 @@
-import { brandKey, createBrandResolver } from '@/core/brands'
+import { brandAliases, brandKey, createBrandResolver } from '@/core/brands'
 import {
   applyRules,
   computeTotals,
@@ -52,7 +52,7 @@ function applyTitleRulesTo(products: DraftProduct[], renames: Record<string, str
 }
 
 export async function saveSheet(sheet: ParsedSheet, opts: SaveOptions): Promise<number> {
-  const resolved = createBrandResolver(opts.settings.aliases)(opts.brand)
+  const resolved = createBrandResolver(brandAliases(opts.settings))(opts.brand)
   if (resolved.known) opts = { ...opts, brand: resolved.brand }
   const key = brandKey(opts.brand)
   // Taslaktaki bütün ürünler tek firmanındır; firma adı yüklemede elle değiştirildiyse ürünlere de yansır

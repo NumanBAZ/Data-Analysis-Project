@@ -5,11 +5,11 @@ import { Check, FolderTree, Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
 import { UNDEFINED_CATEGORY } from '@/core/clean'
 import { fold } from '@/core/text'
-import { db } from '@/data/db'
+import { db, getSettings } from '@/data/db'
 import { ProductImage } from '@/components/product-image'
 import { CategorySelect } from '@/components/category-select'
 import { restoreAsinBrand, restoreCategory, setAsinBrand, setCategories, setCategory } from '@/data/repo'
-import { KNOWN_BRANDS } from '@/core/brands'
+import { companyNames } from '@/core/brands'
 import { CONFIDENT, suggestCategory, trainCategoryModel, type Suggestion } from '@/core/suggest'
 import { fmt } from '@/lib/format'
 import { Badge } from '@/components/ui/badge'
@@ -70,11 +70,12 @@ export function Categories() {
     for (const r of list) if (r.category === UNDEFINED_CATEGORY) r.suggestion = suggestCategory(model, r.title)
     return list
   })
+  const brandSettings = useLiveQuery(getSettings)
   const reportBrands = useLiveQuery(async () => (await db.reports.toArray()).map((r) => r.brand))
   const brands = useMemo(
-    () => [...new Set([...KNOWN_BRANDS, ...(reportBrands ?? []), ...(rows ?? []).map((r) => r.brand)].filter(Boolean))]
+    () => [...new Set([...companyNames(brandSettings), ...(reportBrands ?? []), ...(rows ?? []).map((r) => r.brand)].filter(Boolean))]
       .sort((a, b) => a.localeCompare(b, 'tr')),
-    [reportBrands, rows],
+    [reportBrands, rows, brandSettings],
   )
   const confident = (rows ?? []).filter((r) => r.category === UNDEFINED_CATEGORY && (r.suggestion?.confidence ?? 0) >= CONFIDENT)
   const acceptAll = async () => {

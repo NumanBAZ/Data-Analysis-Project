@@ -1,4 +1,4 @@
-import type { BrandAlias } from '@/core/brands'
+import { brandAliases, type BrandAlias } from '@/core/brands'
 import type { DraftProduct, ParsedSheet } from '@/core/clean'
 import { db, getSettings } from '@/data/db'
 import { applyBrandOverrides, getBrandOverrides, loadCategoryMap } from '@/data/repo'
@@ -159,7 +159,7 @@ async function readFiles(
       for (const s of await parseInWorker(
         f.data,
         f.name,
-        settings.aliases,
+        brandAliases(settings),
         categories
       )) {
         s.fileHash = fileHash

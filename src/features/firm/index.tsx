@@ -3,7 +3,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowDown, ArrowUp, ArrowUpDown, CalendarRange, DollarSign, Package, PieChart as PieIcon, ShoppingCart, X } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { brandKey, groupRevenue, parentOf } from '@/core/brands'
+import { brandKey, groupRevenue, parentMap, parentOf } from '@/core/brands'
 import { formatDateTR, shortDateTR } from '@/core/dates'
 import { ALL, byCategory, categoriesIn, categoryOptions, totalsOf } from '@/core/filter'
 import { ancestorsOf, parentOf as treeParentOf, selfAndDescendants } from '@/core/tree'
@@ -213,12 +213,12 @@ export function FirmAnalysis({ brand: brandParam }: { brand?: string }) {
   }, [reports, selected, prev])
 
   // Alt marka ilişkisi: ana markada grup toplamı, alt markada bağlı olduğu marka
-  const parent = brand ? parentOf(brand) : undefined
+  const parent = brand ? parentOf(brand, parentMap(settings)) : undefined
   const group = useMemo(() => {
     if (!selected || !reports || !brand) return null
     const latest = reportsAt(reports, selected.date).map((r) => ({ company: r.brand, revenue: r.totals.revenue }))
-    return groupRevenue(brand, latest)
-  }, [reports, selected, brand])
+    return groupRevenue(brand, latest, parentMap(settings))
+  }, [reports, selected, brand, settings])
 
   // Pasta: yalnızca ana kategoriler (alt kategorilerin cirosu dahil), ciroya göre
   const slices = useMemo(

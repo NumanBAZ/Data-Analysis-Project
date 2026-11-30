@@ -125,6 +125,8 @@ export type Settings = {
     excludeBrandKeys: string[]
   }
   aliases: { key: string; brand: string }[]
+  /** Ayarlar > Firmalar'dan eklenen firmalar (yerleşik liste: KNOWN_BRANDS) */
+  companies: { name: string; parent?: string; addedAt?: string }[]
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -133,4 +135,5 @@ export const DEFAULT_SETTINGS: Settings = {
   ownBrands: ['Kraken', 'Sprayman', 'Stanley', 'Akfix'],
   rule: { enabled: true, multiplier: 1.1, excludeBrandKeys: ['kraken', 'sprayman', 'stanley', 'akfix'] },
   aliases: [],
+  companies: [],
 }

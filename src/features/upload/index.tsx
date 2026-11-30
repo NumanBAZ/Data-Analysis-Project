@@ -3,7 +3,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { AlertTriangle, CircleX, Info, Loader2, Save, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { createBrandResolver, KNOWN_BRANDS } from '@/core/brands'
+import { brandAliases, companyNames, createBrandResolver } from '@/core/brands'
 import { applyRules, computeTotals } from '@/core/clean'
 import { DEFAULT_SETTINGS, type CleanIssue, type Report } from '@/core/types'
 import { db, getSettings } from '@/data/db'
@@ -50,13 +50,13 @@ export function Upload() {
   const reports = useLiveQuery(() => db.reports.toArray()) ?? NO_REPORTS
   const existing = useMemo(() => new Map(reports.map((r) => [`${r.date}|${r.brandKey}`, r])), [reports])
   // Kayıttaki anahtarla aynı: takma adlar (ör. LotusBond) ana firmaya (Kraken) iner
-  const resolveBrand = useMemo(() => createBrandResolver(settings.aliases), [settings.aliases])
+  const resolveBrand = useMemo(() => createBrandResolver(brandAliases(settings)), [settings])
   const companyKey = (brand: string) => resolveBrand(brand.trim()).key
   const draftKey = (d: Draft) => `${d.date}|${companyKey(d.brand)}`
 
   const brandOptions = useMemo(
-    () => [...new Set<string>([...KNOWN_BRANDS, ...reports.map((r) => r.brand)])].sort((a, b) => a.localeCompare(b, 'tr')),
-    [reports]
+    () => [...new Set<string>([...companyNames(settings), ...reports.map((r) => r.brand)])].sort((a, b) => a.localeCompare(b, 'tr')),
+    [reports, settings]
   )
 
   const included = drafts.filter((d) => d.include)

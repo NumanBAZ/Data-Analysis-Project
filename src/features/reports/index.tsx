@@ -4,8 +4,8 @@ import { useMemo, useState } from 'react'
 import { FileDown, FileSpreadsheet, FileUp, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { formatDateTR } from '@/core/dates'
-import { PARENT_BRANDS } from '@/core/brands'
-import { db } from '@/data/db'
+import { parentMap } from '@/core/brands'
+import { db, getSettings } from '@/data/db'
 import { deleteReport, getCategoryList, getCategoryTree, getProducts, loadImages } from '@/data/repo'
 import { flattenTree, selfAndDescendants } from '@/core/tree'
 import { useCategoryTree } from '@/components/category-select'
@@ -44,6 +44,7 @@ import { BrandBadge } from '@/components/brand-badge'
 
 export function Reports() {
   const reports = useLiveQuery(() => db.reports.orderBy('date').reverse().toArray())
+  const parents = parentMap(useLiveQuery(getSettings))
 
   const [busy, setBusy] = useState(false)
   const companies = [...new Set((reports ?? []).map((r) => r.brand))].sort((a, b) => a.localeCompare(b, 'tr'))
@@ -237,7 +238,7 @@ export function Reports() {
                   <TableCell>{formatDateTR(r.date)}</TableCell>
                   <TableCell className='font-medium'>
                     <Link to='/raporlar/$id' params={{ id: String(r.id) }} title='Raporu aç ve düzenle' aria-label={r.brand}><BrandBadge brand={r.brand} className='cursor-pointer text-sm hover:opacity-80' /></Link>
-                    {PARENT_BRANDS[r.brandKey] && <span className='ms-1 text-xs text-muted-foreground'>({PARENT_BRANDS[r.brandKey]} alt markası)</span>}
+                    {parents[r.brandKey] && <span className='ms-1 text-xs text-muted-foreground'>({parents[r.brandKey]} alt markası)</span>}
                     {r.editCount ? <Badge variant='outline' className='ms-2'>{r.editCount} düzenleme</Badge> : null}
                   </TableCell>
                   <TableCell className='max-w-64 truncate text-muted-foreground'>{r.fileName}</TableCell>
